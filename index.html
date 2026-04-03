@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冷却期間診断シート｜復縁のタイミングを知る</title>
+  <style>
+    :root {
+      --rose: #D4698A;
+      --rose-light: #F2AABF;
+      --rose-pale: #FDE8EF;
+      --lavender: #9B8EC4;
+      --lavender-pale: #F0EEFF;
+      --moon: #F5C842;
+      --moon-pale: #FFF8DC;
+      --cream: #FFF8F3;
+      --charcoal: #2D2732;
+      --gray: #8A8096;
+      --gray-light: #F0ECF5;
+      --shadow: 0 4px 24px rgba(180,120,160,0.13);
+      --shadow-sm: 0 2px 10px rgba(180,120,160,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Hiragino Kaku Gothic ProN','Hiragino Sans','YuGothic',sans-serif; background: var(--cream); color: var(--charcoal); min-height: 100vh; }
+
+    /* HEADER */
+    .header { background: linear-gradient(135deg,#D4698A 0%,#9B8EC4 100%); padding: 28px 20px 20px; text-align: center; position: relative; overflow: hidden; }
+    .header::before { content:''; position: absolute; top:-30px; right:-30px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); }
+    .header h1 { color:white; font-size:20px; font-weight:700; letter-spacing:0.05em; line-height:1.5; }
+    .header .sub { color:rgba(255,255,255,0.85); font-size:13px; margin-top:4px; }
+    .moon-icon { font-size:28px; display:block; margin-bottom:6px; }
+
+    /* PROGRESS */
+    .progress-wrap { background:white; padding:12px 20px 0; box-shadow:var(--shadow-sm); }
+    .progress-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--gray); margin-bottom:6px; }
+    .progress-bar { height:4px; background:var(--gray-light); border-radius:4px; margin-bottom:10px; }
+    .progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--rose),var(--lavender)); transition:width 0.5s cubic-bezier(.4,0,.2,1); }
+    .step-dots { display:flex; justify-content:center; gap:3px; padding-bottom:12px; flex-wrap:wrap; max-width:320px; margin:0 auto; }
+    .dot { width:6px; height:6px; border-radius:50%; background:var(--gray-light); transition:all 0.3s; }
+    .dot.active { background:var(--rose); transform:scale(1.3); }
+    .dot.done { background:var(--lavender); }
+
+    /* SECTION LABEL */
+    .section-badge { display:inline-block; background:linear-gradient(135deg,var(--rose),var(--lavender)); color:white; font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:0.08em; margin-bottom:8px; }
+
+    /* CONTAINER */
+    .container { max-width:480px; margin:0 auto; padding:0 16px 40px; }
+    .screen { display:none; }
+    .screen.active { display:block; animation:fadeUp 0.4s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+    /* INTRO */
+    .intro-card { background:white; border-radius:20px; padding:28px 24px; margin-top:20px; box-shadow:var(--shadow); }
+    .intro-card h2 { font-size:18px; font-weight:700; color:var(--rose); margin-bottom:12px; line-height:1.5; }
+    .intro-card p { font-size:14px; line-height:1.9; margin-bottom:12px; }
+    .intro-tag { display:inline-block; background:var(--rose-pale); color:var(--rose); font-size:12px; padding:4px 10px; border-radius:20px; margin:3px; font-weight:600; }
+    .cycle-mini { display:flex; justify-content:space-around; background:var(--moon-pale); border-radius:14px; padding:14px 8px; margin:16px 0 0; }
+    .cycle-mini-item { text-align:center; flex:1; }
+    .cycle-mini-item .emoji { font-size:20px; display:block; }
+    .cycle-mini-item .label { font-size:10px; color:var(--gray); margin-top:4px; line-height:1.3; }
+
+    /* QUESTION CARD */
+    .q-card { background:white; border-radius:20px; padding:26px 22px; margin-top:20px; box-shadow:var(--shadow); }
+    .q-num { font-size:11px; font-weight:700; color:var(--lavender); letter-spacing:0.1em; margin-bottom:6px; }
+    .q-title { font-size:17px; font-weight:700; line-height:1.55; margin-bottom:6px; }
+    .q-sub { font-size:12px; color:var(--gray); margin-bottom:18px; line-height:1.6; }
+    .hormone-info { background:linear-gradient(135deg,var(--moon-pale),var(--lavender-pale)); border-radius:12px; padding:12px 14px; margin-bottom:18px; border-left:3px solid var(--moon); }
+    .hormone-info p { font-size:12px; line-height:1.7; }
+
+    /* OPTIONS */
+    .options { display:flex; flex-direction:column; gap:10px; }
+    .option { display:flex; align-items:center; gap:12px; padding:14px 16px; border:2px solid var(--gray-light); border-radius:14px; cursor:pointer; transition:all 0.2s; background:white; }
+    .option:hover { border-color:var(--rose-light); background:var(--rose-pale); }
+    .option.selected { border-color:var(--rose); background:var(--rose-pale); }
+    .option-icon { font-size:22px; flex-shrink:0; }
+    .option-text .main { font-size:14px; font-weight:600; }
+    .option-text .desc { font-size:11px; color:var(--gray); margin-top:2px; line-height:1.4; }
+    .option.selected .option-text .main { color:var(--rose); }
+
+    /* CYCLE OPTIONS */
+    .cycle-option { display:flex; align-items:center; gap:12px; padding:14px 16px; border:2px solid var(--gray-light); border-radius:14px; cursor:pointer; transition:all 0.2s; }
+    .cycle-option:hover { border-color:var(--moon); background:var(--moon-pale); }
+    .cycle-option.selected { border-color:var(--moon); background:var(--moon-pale); }
+    .cycle-phase { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .cycle-option.selected .option-text .main { color:#B8860B; }
+
+    /* NAV */
+    .nav-row { display:flex; gap:10px; margin-top:22px; }
+    .btn-back { flex:0 0 auto; padding:14px 18px; border:2px solid var(--gray-light); border-radius:14px; background:white; color:var(--gray); font-size:14px; cursor:pointer; transition:all 0.2s; font-family:inherit; }
+    .btn-back:hover { border-color:var(--rose-light); color:var(--rose); }
+    .btn-next { flex:1; padding:15px; border:none; border-radius:14px; background:linear-gradient(135deg,var(--rose) 0%,var(--lavender) 100%); color:white; font-size:15px; font-weight:700; cursor:pointer; transition:all 0.2s; font-family:inherit; }
+    .btn-next:hover { opacity:0.9; transform:translateY(-1px); }
+    .btn-next:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+    .btn-start { display:block; width:100%; padding:16px; border:none; border-radius:14px; background:linear-gradient(135deg,var(--rose) 0%,var(--lavender) 100%); color:white; font-size:16px; font-weight:700; cursor:pointer; transition:all 0.2s; font-family:inherit; margin-top:22px; }
+    .btn-start:hover { opacity:0.9; transform:translateY(-1px); }
+
+    /* RESULT */
+    .result-hero { background:linear-gradient(135deg,#D4698A 0%,#9B8EC4 100%); border-radius:20px; padding:28px 24px; margin-top:20px; text-align:center; color:white; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .result-hero::before { content:''; position:absolute; top:-20px; right:-20px; width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.08); }
+    .result-hero .label { font-size:13px; opacity:0.85; letter-spacing:0.1em; margin-bottom:8px; }
+    .result-hero .period { font-size:42px; font-weight:900; line-height:1.1; margin:8px 0; text-shadow:0 2px 8px rgba(0,0,0,0.15); }
+    .result-hero .period-note { font-size:13px; opacity:0.9; line-height:1.6; margin-top:8px; }
+
+    .result-card { background:white; border-radius:20px; padding:22px; margin-top:14px; box-shadow:var(--shadow-sm); }
+    .result-card h3 { font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+
+    .hormone-result { background:linear-gradient(135deg,var(--moon-pale),#FFF3E0); border-radius:14px; padding:16px; margin-bottom:10px; }
+    .hormone-phase-title { font-size:14px; font-weight:700; color:#B8860B; margin-bottom:6px; }
+    .hormone-phase-msg { font-size:13px; line-height:1.75; }
+    .hormone-warning { background:#FFF0F3; border:1.5px solid var(--rose-light); border-radius:10px; padding:10px 14px; margin-top:10px; }
+    .hormone-warning p { font-size:12px; color:#B04060; line-height:1.65; }
+
+    .cycle-diagram { display:flex; gap:4px; margin:14px 0 4px; }
+    .cycle-seg { flex:1; height:8px; border-radius:4px; }
+    .cycle-seg.menstrual { background:#F4A0B5; }
+    .cycle-seg.follicular { background:#A8D8B9; }
+    .cycle-seg.ovulation { background:#F5C842; }
+    .cycle-seg.luteal { background:#C9C2E8; }
+    .cycle-seg.active { height:12px; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+    .cycle-legend { display:flex; gap:8px; flex-wrap:wrap; font-size:10px; color:var(--gray); margin-top:4px; }
+    .cycle-legend span { display:flex; align-items:center; gap:3px; }
+    .legend-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+    .advice-list { list-style:none; }
+    .advice-list li { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--gray-light); font-size:13px; line-height:1.65; }
+    .advice-list li:last-child { border-bottom:none; }
+    .advice-list li .num { flex-shrink:0; width:22px; height:22px; background:linear-gradient(135deg,var(--rose),var(--lavender)); border-radius:50%; color:white; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+    .note-grid { display:flex; flex-direction:column; gap:12px; }
+    .note-card { display:block; text-decoration:none; border:1.5px solid var(--gray-light); border-radius:14px; padding:14px 16px; transition:all 0.2s; background:white; }
+    .note-card:hover { border-color:var(--rose-light); background:var(--rose-pale); transform:translateY(-1px); }
+    .note-card.highlight { border-color:var(--rose); background:var(--rose-pale); }
+    .note-badge { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--rose); color:white; margin-bottom:6px; }
+    .note-badge.new { background:var(--lavender); }
+    .note-title { font-size:14px; font-weight:700; margin-bottom:4px; line-height:1.4; }
+    .note-desc { font-size:12px; color:var(--gray); line-height:1.6; }
+    .note-arrow { display:flex; justify-content:flex-end; margin-top:6px; color:var(--rose); font-size:13px; font-weight:700; }
+
+    .btn-retry { display:block; width:100%; padding:14px; border:2px solid var(--gray-light); border-radius:14px; background:white; color:var(--gray); font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:inherit; margin-top:14px; text-align:center; }
+    .btn-retry:hover { border-color:var(--rose-light); color:var(--rose); }
+    .footer-note { text-align:center; font-size:11px; color:var(--gray); margin-top:30px; line-height:1.7; padding-bottom:10px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <span class="moon-icon">🌙</span>
+  <h1>冷却期間診断シート</h1>
+  <div class="sub">月のリズムで知る、復縁のベストタイミング</div>
+</div>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-labels">
+    <span id="stepLabel">質問 1 / 28</span>
+    <span id="pctLabel">4%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:4%"></div></div>
+  <div class="step-dots" id="stepDots"></div>
+</div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <h2>🌹 冷却期間、本当に知っていますか？</h2>
+      <p>「早く連絡したい」その気持ち、わかります。<br>でも<strong>タイミングを間違えると、距離は縮まるどころか広がってしまう</strong>こともあります。</p>
+      <p>この診断では<strong>28の質問</strong>であなたの状況を丁寧に分析し、<strong>女性ホルモンの月のリズム</strong>も合わせて最適な冷却期間をお伝えします。</p>
+      <div style="margin:12px 0">
+        <span class="intro-tag">💔 別れの状況</span>
+        <span class="intro-tag">💬 連絡の状況</span>
+        <span class="intro-tag">👤 彼について</span>
+        <span class="intro-tag">🌙 月のリズム</span>
+        <span class="intro-tag">✨ 自分との対話</span>
+        <span class="intro-tag">🔥 復縁の気持ち</span>
+      </div>
+      <div class="cycle-mini">
+        <div class="cycle-mini-item"><span class="emoji">🌑</span><div class="label">月経期<br>回復の時</div></div>
+        <div class="cycle-mini-item"><span class="emoji">🌒</span><div class="label">卵胞期<br>前向きに</div></div>
+        <div class="cycle-mini-item"><span class="emoji">🌕</span><div class="label">排卵期<br>感情UP↑</div></div>
+        <div class="cycle-mini-item"><span class="emoji">🌘</span><div class="label">黄体期<br>不安定注意</div></div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">診断スタート（全28問）→</button>
+    </div>
+    <div class="footer-note">所要時間：約5〜8分</div>
+  </div>
+
+  <!-- ===== SECTION 1: 別れの状況 ===== -->
+
+  <!-- Q1 別れ方 -->
+  <div class="screen" id="screen-0">
+    <div class="q-card">
+      <div class="section-badge">SECTION 1｜別れの状況</div>
+      <div class="q-num">QUESTION 01 / 28</div>
+      <div class="q-title">どんな別れ方でしたか？</div>
+      <div class="q-sub">一番近いものを選んでください</div>
+      <div class="options" id="options-0">
+        <div class="option" onclick="sel(0,0,4,'b0')"><span class="option-icon">💔</span><div class="option-text"><div class="main">彼に振られた</div><div class="desc">「別れよう」と言われた / 一方的に終わった</div></div></div>
+        <div class="option" onclick="sel(0,1,2,'b1')"><span class="option-icon">🍂</span><div class="option-text"><div class="main">自然消滅・フェードアウト</div><div class="desc">なんとなく連絡が減って終わってしまった</div></div></div>
+        <div class="option" onclick="sel(0,2,3,'b2')"><span class="option-icon">⚡</span><div class="option-text"><div class="main">喧嘩・感情的な別れ</div><div class="desc">言い合いや感情的なやり取りの末に別れた</div></div></div>
+        <div class="option" onclick="sel(0,3,1,'b3')"><span class="option-icon">🌿</span><div class="option-text"><div class="main">自分から別れを告げた</div><div class="desc">自分の意思で終わらせた / でも後悔している</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-next" id="next-0" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q2 付き合い期間 -->
+  <div class="screen" id="screen-1">
+    <div class="q-card">
+      <div class="section-badge">SECTION 1｜別れの状況</div>
+      <div class="q-num">QUESTION 02 / 28</div>
+      <div class="q-title">どのくらい付き合っていましたか？</div>
+      <div class="q-sub">関係の深さを教えてください</div>
+      <div class="options" id="options-1">
+        <div class="option" onclick="sel(1,0,0)"><span class="option-icon">🌱</span><div class="option-text"><div class="main">3ヶ月未満</div><div class="desc">付き合い始め、まだ浅い関係だった</div></div></div>
+        <div class="option" onclick="sel(1,1,1)"><span class="option-icon">🌸</span><div class="option-text"><div class="main">3ヶ月〜1年未満</div><div class="desc">お互いを知り始めた頃</div></div></div>
+        <div class="option" onclick="sel(1,2,2)"><span class="option-icon">🌺</span><div class="option-text"><div class="main">1年〜3年未満</div><div class="desc">深い絆があった関係</div></div></div>
+        <div class="option" onclick="sel(1,3,3)"><span class="option-icon">🌳</span><div class="option-text"><div class="main">3年以上</div><div class="desc">長期間の深い関係、結婚も考えていた</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-1" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q3 別れの原因 -->
+  <div class="screen" id="screen-2">
+    <div class="q-card">
+      <div class="section-badge">SECTION 1｜別れの状況</div>
+      <div class="q-num">QUESTION 03 / 28</div>
+      <div class="q-title">別れの一番の原因は何でしたか？</div>
+      <div class="q-sub">近いものを選んでください</div>
+      <div class="options" id="options-2">
+        <div class="option" onclick="sel(2,0,4)"><span class="option-icon">😢</span><div class="option-text"><div class="main">浮気・裏切り</div><div class="desc">信頼が大きく傷ついた</div></div></div>
+        <div class="option" onclick="sel(2,1,2)"><span class="option-icon">🔀</span><div class="option-text"><div class="main">価値観・将来の方向性の違い</div><div class="desc">結婚観・生き方・優先順位が合わなかった</div></div></div>
+        <div class="option" onclick="sel(2,2,2)"><span class="option-icon">🥀</span><div class="option-text"><div class="main">マンネリ・気持ちの冷め</div><div class="desc">ときめきや刺激がなくなってきた</div></div></div>
+        <div class="option" onclick="sel(2,3,2)"><span class="option-icon">⚡</span><div class="option-text"><div class="main">喧嘩・すれ違い・傷つけ合い</div><div class="desc">感情的な言い合いが続いた</div></div></div>
+        <div class="option" onclick="sel(2,4,1)"><span class="option-icon">🌏</span><div class="option-text"><div class="main">仕事・距離・環境の変化</div><div class="desc">転勤・就職・引越しなどのライフイベント</div></div></div>
+        <div class="option" onclick="sel(2,5,1)"><span class="option-icon">❓</span><div class="option-text"><div class="main">よくわからない / 理由を言われなかった</div><div class="desc">突然だった・一方的に終わった</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-2" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q4 別れてからの期間 -->
+  <div class="screen" id="screen-3">
+    <div class="q-card">
+      <div class="section-badge">SECTION 1｜別れの状況</div>
+      <div class="q-num">QUESTION 04 / 28</div>
+      <div class="q-title">別れてから、どのくらい経ちますか？</div>
+      <div class="q-sub">現在の状況を教えてください</div>
+      <div class="options" id="options-3">
+        <div class="option" onclick="sel(3,0,3)"><span class="option-icon">🔥</span><div class="option-text"><div class="main">まだ1週間以内</div><div class="desc">気持ちがまだ生々しい</div></div></div>
+        <div class="option" onclick="sel(3,1,2)"><span class="option-icon">🌊</span><div class="option-text"><div class="main">2週間〜1ヶ月</div><div class="desc">少し落ち着いてきたが、まだ辛い</div></div></div>
+        <div class="option" onclick="sel(3,2,1)"><span class="option-icon">🌤</span><div class="option-text"><div class="main">1〜3ヶ月</div><div class="desc">冷却期間の真っただ中</div></div></div>
+        <div class="option" onclick="sel(3,3,0)"><span class="option-icon">☀️</span><div class="option-text"><div class="main">3ヶ月以上</div><div class="desc">時間はある程度経っている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-3" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: 連絡の状況 ===== -->
+
+  <!-- Q5 連絡した回数 -->
+  <div class="screen" id="screen-4">
+    <div class="q-card">
+      <div class="section-badge">SECTION 2｜連絡の状況</div>
+      <div class="q-num">QUESTION 05 / 28</div>
+      <div class="q-title">別れてから、彼に連絡しましたか？</div>
+      <div class="q-sub">正直に教えてください</div>
+      <div class="options" id="options-4">
+        <div class="option" onclick="sel(4,0,0)"><span class="option-icon">🔕</span><div class="option-text"><div class="main">まだ1度も連絡していない</div><div class="desc">ノーコンタクトを守っている</div></div></div>
+        <div class="option" onclick="sel(4,1,1)"><span class="option-icon">📩</span><div class="option-text"><div class="main">1〜2回だけ連絡した</div><div class="desc">最低限のやり取りはした</div></div></div>
+        <div class="option" onclick="sel(4,2,2)"><span class="option-icon">📱</span><div class="option-text"><div class="main">3〜5回連絡した</div><div class="desc">何度かLINEや電話をしてしまった</div></div></div>
+        <div class="option" onclick="sel(4,3,3)"><span class="option-icon">😰</span><div class="option-text"><div class="main">6回以上・何度も連絡してしまった</div><div class="desc">やめられなかった</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-4" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q6 今の連絡状況 -->
+  <div class="screen" id="screen-5">
+    <div class="q-card">
+      <div class="section-badge">SECTION 2｜連絡の状況</div>
+      <div class="q-num">QUESTION 06 / 28</div>
+      <div class="q-title">今の彼との連絡状況は？</div>
+      <div class="q-sub">現在の関係値を教えてください</div>
+      <div class="options" id="options-5">
+        <div class="option" onclick="sel(5,0,3)"><span class="option-icon">🚫</span><div class="option-text"><div class="main">ブロック・連絡手段がない</div><div class="desc">SNSや電話でブロックされている</div></div></div>
+        <div class="option" onclick="sel(5,1,2)"><span class="option-icon">👀</span><div class="option-text"><div class="main">既読スルー・未読スルー</div><div class="desc">連絡しても返ってこない</div></div></div>
+        <div class="option" onclick="sel(5,2,1)"><span class="option-icon">💬</span><div class="option-text"><div class="main">たまに連絡がある</div><div class="desc">ときどきやり取りはできる</div></div></div>
+        <div class="option" onclick="sel(5,3,0)"><span class="option-icon">😊</span><div class="option-text"><div class="main">普通に連絡できる</div><div class="desc">友達として話せる関係は保てている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-5" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q7 やってしまった行動 -->
+  <div class="screen" id="screen-6">
+    <div class="q-card">
+      <div class="section-badge">SECTION 2｜連絡の状況</div>
+      <div class="q-num">QUESTION 07 / 28</div>
+      <div class="q-title">「やってしまった」と思う行動はありますか？</div>
+      <div class="q-sub">正直に選んでください。判断に使います</div>
+      <div class="options" id="options-6">
+        <div class="option" onclick="sel(6,0,3)"><span class="option-icon">😱</span><div class="option-text"><div class="main">深夜に連絡・感情的なメッセージを送った</div><div class="desc">「なんで」「会いたい」「死にたい」など感情をぶつけた</div></div></div>
+        <div class="option" onclick="sel(6,1,2)"><span class="option-icon">😰</span><div class="option-text"><div class="main">何度も連絡してしまった / 未読のまま送り続けた</div><div class="desc">返事がなくても連絡を続けてしまった</div></div></div>
+        <div class="option" onclick="sel(6,2,1)"><span class="option-icon">😶</span><div class="option-text"><div class="main">少しある（SNSで反応・既読をつけてしまった等）</div><div class="desc">小さなミスはあるが、大きな失敗はない</div></div></div>
+        <div class="option" onclick="sel(6,3,0)"><span class="option-icon">😌</span><div class="option-text"><div class="main">特にない</div><div class="desc">冷静に距離を保てている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-6" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q8 共通の友人に話したか -->
+  <div class="screen" id="screen-7">
+    <div class="q-card">
+      <div class="section-badge">SECTION 2｜連絡の状況</div>
+      <div class="q-num">QUESTION 08 / 28</div>
+      <div class="q-title">共通の友人に、別れたことや状況を話しましたか？</div>
+      <div class="q-sub">彼の耳に入るリスクに関わります</div>
+      <div class="options" id="options-7">
+        <div class="option" onclick="sel(7,0,2)"><span class="option-icon">🗣</span><div class="option-text"><div class="main">詳しく話した・愚痴や相談をした</div><div class="desc">友人を通じて彼に伝わっている可能性がある</div></div></div>
+        <div class="option" onclick="sel(7,1,1)"><span class="option-icon">🤫</span><div class="option-text"><div class="main">別れたことは伝えたが、詳細は話していない</div><div class="desc">最低限の情報だけ共有した</div></div></div>
+        <div class="option" onclick="sel(7,2,0)"><span class="option-icon">🔇</span><div class="option-text"><div class="main">誰にも話していない</div><div class="desc">2人のことは2人だけで抱えている</div></div></div>
+        <div class="option" onclick="sel(7,3,0)"><span class="option-icon">🏝</span><div class="option-text"><div class="main">共通の友人がいない</div><div class="desc">接点が全くない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-7" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q9 彼のSNSを見ている -->
+  <div class="screen" id="screen-8">
+    <div class="q-card">
+      <div class="section-badge">SECTION 2｜連絡の状況</div>
+      <div class="q-num">QUESTION 09 / 28</div>
+      <div class="q-title">彼のSNSを今も見ていますか？</div>
+      <div class="q-sub">執着度のチェックです</div>
+      <div class="options" id="options-8">
+        <div class="option" onclick="sel(8,0,2)"><span class="option-icon">📲</span><div class="option-text"><div class="main">毎日チェックしてしまっている</div><div class="desc">やめたいのにやめられない</div></div></div>
+        <div class="option" onclick="sel(8,1,1)"><span class="option-icon">👁</span><div class="option-text"><div class="main">たまに見てしまう</div><div class="desc">気になって週に何度か見てしまう</div></div></div>
+        <div class="option" onclick="sel(8,2,0)"><span class="option-icon">🙈</span><div class="option-text"><div class="main">ほとんど見ていない</div><div class="desc">意識して距離を置いている</div></div></div>
+        <div class="option" onclick="sel(8,3,0)"><span class="option-icon">🔒</span><div class="option-text"><div class="main">見られない / 見ないと決めた</div><div class="desc">ブロックされている / 自分でブロックした</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-8" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: 彼について ===== -->
+
+  <!-- Q10 彼の性格 -->
+  <div class="screen" id="screen-9">
+    <div class="q-card">
+      <div class="section-badge">SECTION 3｜彼について</div>
+      <div class="q-num">QUESTION 10 / 28</div>
+      <div class="q-title">彼の性格はどのタイプに近いですか？</div>
+      <div class="q-sub">男性のタイプによって冷却期間の目安が変わります</div>
+      <div class="options" id="options-9">
+        <div class="option" onclick="sel(9,0,3)"><span class="option-icon">🧊</span><div class="option-text"><div class="main">クール・感情を表に出さないタイプ</div><div class="desc">追われると引く、連絡してこない、冷静に見える</div></div></div>
+        <div class="option" onclick="sel(9,1,1)"><span class="option-icon">❤️</span><div class="option-text"><div class="main">感情豊か・素直に気持ちを伝えるタイプ</div><div class="desc">喜怒哀楽がはっきりしている、表現力が高い</div></div></div>
+        <div class="option" onclick="sel(9,2,1)"><span class="option-icon">🌿</span><div class="option-text"><div class="main">マイペース・のんびりタイプ</div><div class="desc">焦らず自分のペースで生きている</div></div></div>
+        <div class="option" onclick="sel(9,3,2)"><span class="option-icon">🔍</span><div class="option-text"><div class="main">よくわからない / 謎が多い</div><div class="desc">タイプが掴めない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-9" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q11 付き合い中の関係の質 -->
+  <div class="screen" id="screen-10">
+    <div class="q-card">
+      <div class="section-badge">SECTION 3｜彼について</div>
+      <div class="q-num">QUESTION 11 / 28</div>
+      <div class="q-title">付き合っていた頃の関係はどうでしたか？</div>
+      <div class="q-sub">2人の関係の雰囲気を教えてください</div>
+      <div class="options" id="options-10">
+        <div class="option" onclick="sel(10,0,0)"><span class="option-icon">🌈</span><div class="option-text"><div class="main">穏やか・安定していた</div><div class="desc">喧嘩も少なく、居心地がよかった</div></div></div>
+        <div class="option" onclick="sel(10,1,1)"><span class="option-icon">🌺</span><div class="option-text"><div class="main">喧嘩もあったが、仲良しだった</div><div class="desc">ぶつかることもあったが基本的に仲がよかった</div></div></div>
+        <div class="option" onclick="sel(10,2,2)"><span class="option-icon">⛈</span><div class="option-text"><div class="main">喧嘩が多かった・すれ違いが続いた</div><div class="desc">感情的になることが多かった</div></div></div>
+        <div class="option" onclick="sel(10,3,2)"><span class="option-icon">🪢</span><div class="option-text"><div class="main">どちらかが依存していた・束縛があった</div><div class="desc">重さや圧を感じることがあった</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-10" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q12 彼の今の状況 -->
+  <div class="screen" id="screen-11">
+    <div class="q-card">
+      <div class="section-badge">SECTION 3｜彼について</div>
+      <div class="q-num">QUESTION 12 / 28</div>
+      <div class="q-title">今の彼の状況はどうですか？</div>
+      <div class="q-sub">知っている範囲で選んでください</div>
+      <div class="options" id="options-11">
+        <div class="option" onclick="sel(11,0,3)"><span class="option-icon">💑</span><div class="option-text"><div class="main">新しい人がいる（らしい）</div><div class="desc">SNSや共通の友人から情報が入ってきた</div></div></div>
+        <div class="option" onclick="sel(11,1,2)"><span class="option-icon">💼</span><div class="option-text"><div class="main">仕事がとても忙しそう</div><div class="desc">余裕がなさそう・連絡も減った</div></div></div>
+        <div class="option" onclick="sel(11,2,1)"><span class="option-icon">😌</span><div class="option-text"><div class="main">わりと元気にしている</div><div class="desc">SNSや周囲の話から普通に過ごしている様子</div></div></div>
+        <div class="option" onclick="sel(11,3,1)"><span class="option-icon">🌫</span><div class="option-text"><div class="main">全くわからない</div><div class="desc">情報が一切入ってこない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-11" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q13 彼が後悔していると思う -->
+  <div class="screen" id="screen-12">
+    <div class="q-card">
+      <div class="section-badge">SECTION 3｜彼について</div>
+      <div class="q-num">QUESTION 13 / 28</div>
+      <div class="q-title">彼は別れを後悔していると思いますか？</div>
+      <div class="q-sub">あなたの感覚で選んでください</div>
+      <div class="options" id="options-12">
+        <div class="option" onclick="sel(12,0,0)"><span class="option-icon">💭</span><div class="option-text"><div class="main">後悔しているかもしれない</div><div class="desc">たまにこちらの様子を伺うような行動がある</div></div></div>
+        <div class="option" onclick="sel(12,1,1)"><span class="option-icon">🌫</span><div class="option-text"><div class="main">わからない</div><div class="desc">彼の気持ちが全く読めない</div></div></div>
+        <div class="option" onclick="sel(12,2,2)"><span class="option-icon">😶</span><div class="option-text"><div class="main">後悔していないと思う</div><div class="desc">完全に切り替えているように見える</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-12" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q14 共通の友人・接点 -->
+  <div class="screen" id="screen-13">
+    <div class="q-card">
+      <div class="section-badge">SECTION 3｜彼について</div>
+      <div class="q-num">QUESTION 14 / 28</div>
+      <div class="q-title">彼との共通の接点・友人はありますか？</div>
+      <div class="q-sub">接点があるほど、冷却期間中の立ち振る舞いが重要になります</div>
+      <div class="options" id="options-13">
+        <div class="option" onclick="sel(13,0,0)"><span class="option-icon">👥</span><div class="option-text"><div class="main">共通の友人グループがいる</div><div class="desc">一緒の仲間がいて、間接的に情報が入る</div></div></div>
+        <div class="option" onclick="sel(13,1,0)"><span class="option-icon">🏢</span><div class="option-text"><div class="main">職場・学校が同じ</div><div class="desc">自然に顔を合わせる機会がある</div></div></div>
+        <div class="option" onclick="sel(13,2,1)"><span class="option-icon">🌐</span><div class="option-text"><div class="main">SNSでつながっている程度</div><div class="desc">リアルの接点はほぼない</div></div></div>
+        <div class="option" onclick="sel(13,3,1)"><span class="option-icon">🏝</span><div class="option-text"><div class="main">全く接点がない</div><div class="desc">完全に関係が切れている状態</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-13" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: 今の自分の状態 ===== -->
+
+  <!-- Q15 自分と向き合う -->
+  <div class="screen" id="screen-14">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 15 / 28</div>
+      <div class="q-title">今、自分自身と向き合えていますか？</div>
+      <div class="q-sub">「彼のこと」ではなく「自分のこと」を見られているか。冷却期間の質を大きく左右します</div>
+      <div class="options" id="options-14">
+        <div class="option" onclick="sel(14,0,0)"><span class="option-icon">🪷</span><div class="option-text"><div class="main">自分と丁寧に向き合えている</div><div class="desc">「なぜそう感じるのか」を観察できている。自分軸が育ってきている</div></div></div>
+        <div class="option" onclick="sel(14,1,0)"><span class="option-icon">🌱</span><div class="option-text"><div class="main">少しずつ自分の気持ちを整理している</div><div class="desc">白黒じゃなくグレーで考える練習をしている。焦らず向き合い中</div></div></div>
+        <div class="option" onclick="sel(14,2,1)"><span class="option-icon">😶</span><div class="option-text"><div class="main">まだ向き合えていない</div><div class="desc">感情が溢れていて、自分の声が聞こえない状態</div></div></div>
+        <div class="option" onclick="sel(14,3,2)"><span class="option-icon">🌀</span><div class="option-text"><div class="main">彼のことで頭がいっぱいで、自分を見失っている</div><div class="desc">自分軸を完全に失っている。彼が基準になってしまっている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-14" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q16 外見・雰囲気を変えたい -->
+  <div class="screen" id="screen-15">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 16 / 28</div>
+      <div class="q-title">自分の外見や雰囲気を変えようとしていますか？</div>
+      <div class="q-sub">変化は「別れてよかった」と思わせる最大の武器です</div>
+      <div class="options" id="options-15">
+        <div class="option" onclick="sel(15,0,0)"><span class="option-icon">✨</span><div class="option-text"><div class="main">すでに変えた / 変えつつある</div><div class="desc">髪型・服装・体型など変化を起こしている</div></div></div>
+        <div class="option" onclick="sel(15,1,0)"><span class="option-icon">💭</span><div class="option-text"><div class="main">変えようと考えている</div><div class="desc">計画はあるが、まだ行動できていない</div></div></div>
+        <div class="option" onclick="sel(15,2,1)"><span class="option-icon">😔</span><div class="option-text"><div class="main">まだ考えられていない</div><div class="desc">気力が戻ってから考えたい</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-15" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q17 生活リズム -->
+  <div class="screen" id="screen-16">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 17 / 28</div>
+      <div class="q-title">今の生活リズム（食事・睡眠）はどうですか？</div>
+      <div class="q-sub">心の状態は体に直結しています</div>
+      <div class="options" id="options-16">
+        <div class="option" onclick="sel(16,0,2)"><span class="option-icon">😵</span><div class="option-text"><div class="main">乱れている・眠れていない・食欲がない</div><div class="desc">体もボロボロな状態</div></div></div>
+        <div class="option" onclick="sel(16,1,1)"><span class="option-icon">😪</span><div class="option-text"><div class="main">少し乱れている</div><div class="desc">普通には過ごせるが、バランスが崩れている</div></div></div>
+        <div class="option" onclick="sel(16,2,0)"><span class="option-icon">😌</span><div class="option-text"><div class="main">普通・何とか維持できている</div><div class="desc">日常生活は送れている</div></div></div>
+        <div class="option" onclick="sel(16,3,0)"><span class="option-icon">💚</span><div class="option-text"><div class="main">整っている</div><div class="desc">規則正しく生活できている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-16" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q18 仕事・生活の充実度 -->
+  <div class="screen" id="screen-17">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 18 / 28</div>
+      <div class="q-title">今の仕事・生活の充実度はどうですか？</div>
+      <div class="q-sub">彼以外の世界がどれくらい広がっているか確認します</div>
+      <div class="options" id="options-17">
+        <div class="option" onclick="sel(17,0,2)"><span class="option-icon">🖤</span><div class="option-text"><div class="main">全然充実していない</div><div class="desc">彼のことしか考えられない / 何も手につかない</div></div></div>
+        <div class="option" onclick="sel(17,1,1)"><span class="option-icon">😑</span><div class="option-text"><div class="main">あまり充実していない</div><div class="desc">こなしているだけで、楽しめていない</div></div></div>
+        <div class="option" onclick="sel(17,2,0)"><span class="option-icon">🙂</span><div class="option-text"><div class="main">まあまあ充実している</div><div class="desc">仕事や日常には集中できている</div></div></div>
+        <div class="option" onclick="sel(17,3,0)"><span class="option-icon">🌟</span><div class="option-text"><div class="main">充実している</div><div class="desc">彼がいなくても自分の人生を楽しめている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-17" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q19 彼を考える時間 -->
+  <div class="screen" id="screen-18">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 19 / 28</div>
+      <div class="q-title">1日のうち、彼のことを考えている時間はどのくらいですか？</div>
+      <div class="q-sub">執着の深さを確認します</div>
+      <div class="options" id="options-18">
+        <div class="option" onclick="sel(18,0,2)"><span class="option-icon">🌀</span><div class="option-text"><div class="main">ほぼ常に考えている</div><div class="desc">起きている間ずっと頭から離れない</div></div></div>
+        <div class="option" onclick="sel(18,1,1)"><span class="option-icon">💭</span><div class="option-text"><div class="main">半分以上は考えている</div><div class="desc">何をしていても彼のことが浮かぶ</div></div></div>
+        <div class="option" onclick="sel(18,2,0)"><span class="option-icon">🌤</span><div class="option-text"><div class="main">思い出すことはあるが、少し減ってきた</div><div class="desc">他のことに集中できる時間が増えてきた</div></div></div>
+        <div class="option" onclick="sel(18,3,0)"><span class="option-icon">☀️</span><div class="option-text"><div class="main">あまり考えなくなった</div><div class="desc">冷静に自分の時間を過ごせている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-18" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q20 彼以外に気になる人 -->
+  <div class="screen" id="screen-19">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 20 / 28</div>
+      <div class="q-title">彼以外に、気になる人や新しい出会いはありますか？</div>
+      <div class="q-sub">正直に選んでください。復縁の意志確認に使います</div>
+      <div class="options" id="options-19">
+        <div class="option" onclick="sel(19,0,0,'p0')"><span class="option-icon">💕</span><div class="option-text"><div class="main">いる / 少し気になる人がいる</div><div class="desc">まだ彼が好きだが、他にも目が向き始めた</div></div></div>
+        <div class="option" onclick="sel(19,1,0,'p1')"><span class="option-icon">🌸</span><div class="option-text"><div class="main">新しい出会いはあるが、気になる人はいない</div><div class="desc">活動はしているが、今は彼だけ</div></div></div>
+        <div class="option" onclick="sel(19,2,0,'p2')"><span class="option-icon">💔</span><div class="option-text"><div class="main">彼しか考えられない</div><div class="desc">他の人を好きになれる気がしない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-19" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q21 別れてから自分の変化 -->
+  <div class="screen" id="screen-20">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 21 / 28</div>
+      <div class="q-title">別れてから、自分の中で何か変わったと感じますか？</div>
+      <div class="q-sub">気持ちの成熟度を確認します</div>
+      <div class="options" id="options-20">
+        <div class="option" onclick="sel(20,0,0)"><span class="option-icon">🌱</span><div class="option-text"><div class="main">自分と向き合えるようになってきた</div><div class="desc">別れを通じて自分を見つめ直せている</div></div></div>
+        <div class="option" onclick="sel(20,1,1)"><span class="option-icon">🌀</span><div class="option-text"><div class="main">まだ変わっていない / 立ち止まっている</div><div class="desc">ショックが大きくて前に進めていない</div></div></div>
+        <div class="option" onclick="sel(20,2,0)"><span class="option-icon">✨</span><div class="option-text"><div class="main">むしろ成長できている気がする</div><div class="desc">辛いが、自分が強くなれている</div></div></div>
+        <div class="option" onclick="sel(20,3,1)"><span class="option-icon">⬇️</span><div class="option-text"><div class="main">自信をなくした / 落ちている</div><div class="desc">自己肯定感が下がってしまっている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-20" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q22 彼の誕生日・記念日 -->
+  <div class="screen" id="screen-21">
+    <div class="q-card">
+      <div class="section-badge">SECTION 4｜今の自分の状態</div>
+      <div class="q-num">QUESTION 22 / 28</div>
+      <div class="q-title">彼の誕生日や2人の記念日は近いですか？</div>
+      <div class="q-sub">連絡のきっかけになりうる日の確認です</div>
+      <div class="options" id="options-21">
+        <div class="option" onclick="sel(21,0,0,'bd0')"><span class="option-icon">🎂</span><div class="option-text"><div class="main">1ヶ月以内に誕生日・記念日がある</div><div class="desc">絶好の連絡きっかけになりうる</div></div></div>
+        <div class="option" onclick="sel(21,1,0,'bd1')"><span class="option-icon">📅</span><div class="option-text"><div class="main">2〜3ヶ月以内にある</div><div class="desc">冷却期間が終わる頃に重なるかもしれない</div></div></div>
+        <div class="option" onclick="sel(21,2,0,'bd2')"><span class="option-icon">🗓</span><div class="option-text"><div class="main">半年以上先・または特にない</div><div class="desc">誕生日以外のきっかけを考える必要がある</div></div></div>
+        <div class="option" onclick="sel(21,3,0,'bd3')"><span class="option-icon">❓</span><div class="option-text"><div class="main">覚えていない / わからない</div><div class="desc"></div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-21" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: 月のリズム・感情 ===== -->
+
+  <!-- Q23 月のリズム -->
+  <div class="screen" id="screen-22">
+    <div class="q-card">
+      <div class="section-badge">SECTION 5｜月のリズムと感情</div>
+      <div class="q-num">QUESTION 23 / 28</div>
+      <div class="q-title">今、月のリズムのどこにいますか？</div>
+      <div class="q-sub">大体でOK。感情の安定度に大きく影響します</div>
+      <div class="hormone-info"><p>🌙 女性の感情は<strong>月経周期（約28日）</strong>によって大きく変わります。<br>「なぜこんなに不安なんだろう」と感じるとき、それはホルモンの影響かもしれません。</p></div>
+      <div class="options" id="options-22">
+        <div class="cycle-option" onclick="selCycle(22,0,1,0)">
+          <div class="cycle-phase" style="background:#FFE0EC">🌑</div>
+          <div class="option-text"><div class="main">生理中（1〜5日目）</div><div class="desc">体も心も回復モード。気力・体力が低下しやすい</div></div>
+        </div>
+        <div class="cycle-option" onclick="selCycle(22,1,0,1)">
+          <div class="cycle-phase" style="background:#D4EDD9">🌒</div>
+          <div class="option-text"><div class="main">生理後〜排卵前（6〜13日目）</div><div class="desc">エストロゲン↑ 気持ちが安定して前向きになれる時期</div></div>
+        </div>
+        <div class="cycle-option" onclick="selCycle(22,2,1,2)">
+          <div class="cycle-phase" style="background:#FFF3C0">🌕</div>
+          <div class="option-text"><div class="main">排卵期あたり（14日目前後）</div><div class="desc">感情が高まりやすい。衝動的な連絡に注意</div></div>
+        </div>
+        <div class="cycle-option" onclick="selCycle(22,3,2,3)">
+          <div class="cycle-phase" style="background:#EAE5FF">🌘</div>
+          <div class="option-text"><div class="main">排卵後〜生理前（15〜28日目）</div><div class="desc">プロゲステロン↑ 不安・イライラが増しやすいPMS期</div></div>
+        </div>
+        <div class="cycle-option" onclick="selCycle(22,4,0,4)">
+          <div class="cycle-phase" style="background:#F0ECF5">🌙</div>
+          <div class="option-text"><div class="main">よくわからない</div><div class="desc">周期が不規則 / 今がどこかわからない</div></div>
+        </div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-22" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q24 感情状態 -->
+  <div class="screen" id="screen-23">
+    <div class="q-card">
+      <div class="section-badge">SECTION 5｜月のリズムと感情</div>
+      <div class="q-num">QUESTION 24 / 28</div>
+      <div class="q-title">今の気持ちの状態は？</div>
+      <div class="q-sub">正直に選んでください</div>
+      <div class="options" id="options-23">
+        <div class="option" onclick="sel(23,0,2)"><span class="option-icon">😭</span><div class="option-text"><div class="main">毎日泣いてしまう / とても不安定</div><div class="desc">食欲ない、眠れない、集中できない</div></div></div>
+        <div class="option" onclick="sel(23,1,1)"><span class="option-icon">😞</span><div class="option-text"><div class="main">悲しいけど、少し落ち着いてきた</div><div class="desc">普通に生活はできるが、ふとした瞬間に思い出す</div></div></div>
+        <div class="option" onclick="sel(23,2,0)"><span class="option-icon">🙂</span><div class="option-text"><div class="main">冷静に考えられる時間も増えてきた</div><div class="desc">まだ寂しいが、前を向こうとしている</div></div></div>
+        <div class="option" onclick="sel(23,3,0)"><span class="option-icon">🌸</span><div class="option-text"><div class="main">前向きに動き出せそう</div><div class="desc">自分と向き合い、自分のペースで動き始めている</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-23" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6: 復縁に向けて ===== -->
+
+  <!-- Q25 自分に非があったと思えるか -->
+  <div class="screen" id="screen-24">
+    <div class="q-card">
+      <div class="section-badge">SECTION 6｜復縁に向けて</div>
+      <div class="q-num">QUESTION 25 / 28</div>
+      <div class="q-title">「自分にも非があった」と思えていますか？</div>
+      <div class="q-sub">相手の立場を理解できるかどうかは復縁の成否に関わります</div>
+      <div class="options" id="options-24">
+        <div class="option" onclick="sel(24,0,0)"><span class="option-icon">🪞</span><div class="option-text"><div class="main">思える・自分の行動を振り返れている</div><div class="desc">自分の至らなかった部分を認められている</div></div></div>
+        <div class="option" onclick="sel(24,1,0)"><span class="option-icon">🤔</span><div class="option-text"><div class="main">少しは思えるが、彼も悪かったと思っている</div><div class="desc">お互いに原因があったと感じている</div></div></div>
+        <div class="option" onclick="sel(24,2,1)"><span class="option-icon">😤</span><div class="option-text"><div class="main">思えない・やっぱり彼のせいだと思っている</div><div class="desc">自分は悪くないという気持ちが強い</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-24" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q26 復縁後どんな関係を望む -->
+  <div class="screen" id="screen-25">
+    <div class="q-card">
+      <div class="section-badge">SECTION 6｜復縁に向けて</div>
+      <div class="q-num">QUESTION 26 / 28</div>
+      <div class="q-title">復縁後、どんな関係を望んでいますか？</div>
+      <div class="q-sub">目標によってアプローチが変わります</div>
+      <div class="options" id="options-25">
+        <div class="option" onclick="sel(25,0,0,'r0')"><span class="option-icon">💍</span><div class="option-text"><div class="main">結婚・将来を一緒に歩みたい</div><div class="desc">最終的には結婚まで考えている</div></div></div>
+        <div class="option" onclick="sel(25,1,0,'r1')"><span class="option-icon">💑</span><div class="option-text"><div class="main">また付き合い直したい</div><div class="desc">恋人として戻りたい</div></div></div>
+        <div class="option" onclick="sel(25,2,0,'r2')"><span class="option-icon">🤝</span><div class="option-text"><div class="main">まずは話せる関係に戻りたい</div><div class="desc">友達くらいの距離感から始めたい</div></div></div>
+        <div class="option" onclick="sel(25,3,0,'r3')"><span class="option-icon">🌫</span><div class="option-text"><div class="main">まだわからない</div><div class="desc">どうしたいか整理できていない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-25" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q27 復縁できなかった場合 -->
+  <div class="screen" id="screen-26">
+    <div class="q-card">
+      <div class="section-badge">SECTION 6｜復縁に向けて</div>
+      <div class="q-num">QUESTION 27 / 28</div>
+      <div class="q-title">もし復縁できなかった場合、どう思いますか？</div>
+      <div class="q-sub">執着の深さを確認します</div>
+      <div class="options" id="options-26">
+        <div class="option" onclick="sel(26,0,0)"><span class="option-icon">🌅</span><div class="option-text"><div class="main">辛いが、前に進めると思う</div><div class="desc">彼が全てではないと頭ではわかっている</div></div></div>
+        <div class="option" onclick="sel(26,1,1)"><span class="option-icon">😢</span><div class="option-text"><div class="main">かなり辛いが、何とかするしかない</div><div class="desc">立ち直れるかは不安だが、努力はできる</div></div></div>
+        <div class="option" onclick="sel(26,2,2)"><span class="option-icon">🌑</span><div class="option-text"><div class="main">考えられない・彼じゃないとダメ</div><div class="desc">復縁できなかった自分を想像できない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-26" onclick="nextStep()" disabled>次へ →</button></div>
+    </div>
+  </div>
+
+  <!-- Q28 復縁への本気度 -->
+  <div class="screen" id="screen-27">
+    <div class="q-card">
+      <div class="section-badge">SECTION 6｜復縁に向けて</div>
+      <div class="q-num">QUESTION 28 / 28</div>
+      <div class="q-title">最後に。復縁への気持ちはどのくらいですか？</div>
+      <div class="q-sub">最後の質問です。正直に答えてください</div>
+      <div class="options" id="options-27">
+        <div class="option" onclick="sel(27,0,0)"><span class="option-icon">🔥</span><div class="option-text"><div class="main">絶対に復縁したい（確信がある）</div><div class="desc">この人じゃないとダメだと思っている</div></div></div>
+        <div class="option" onclick="sel(27,1,1)"><span class="option-icon">💭</span><div class="option-text"><div class="main">復縁したいけど、不安もある</div><div class="desc">また同じことになるかも…という迷いもある</div></div></div>
+        <div class="option" onclick="sel(27,2,0)"><span class="option-icon">🤝</span><div class="option-text"><div class="main">復縁というより、また話せる関係に戻りたい</div><div class="desc">まずは友達くらいの距離感から始めたい</div></div></div>
+        <div class="option" onclick="sel(27,3,1)"><span class="option-icon">🌫</span><div class="option-text"><div class="main">まだ迷っている</div><div class="desc">どうしたいか自分でも整理できていない</div></div></div>
+      </div>
+      <div class="nav-row"><button class="btn-back" onclick="prevStep()">← 戻る</button><button class="btn-next" id="next-27" onclick="showResult()" disabled>結果を見る ✨</button></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="label">🌙 あなたの最適な冷却期間</div>
+      <div class="period" id="result-period">—</div>
+      <div class="period-note" id="result-period-note"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>🌙 今の月のリズムからのメッセージ</h3>
+      <div class="hormone-result">
+        <div class="hormone-phase-title" id="hormone-phase-title"></div>
+        <div class="hormone-phase-msg" id="hormone-phase-msg"></div>
+      </div>
+      <div class="cycle-diagram">
+        <div class="cycle-seg menstrual" id="seg-m"></div>
+        <div class="cycle-seg follicular" id="seg-f"></div>
+        <div class="cycle-seg ovulation" id="seg-o"></div>
+        <div class="cycle-seg luteal" id="seg-l"></div>
+      </div>
+      <div class="cycle-legend">
+        <span><span class="legend-dot" style="background:#F4A0B5"></span>月経期</span>
+        <span><span class="legend-dot" style="background:#A8D8B9"></span>卵胞期</span>
+        <span><span class="legend-dot" style="background:#F5C842"></span>排卵期</span>
+        <span><span class="legend-dot" style="background:#C9C2E8"></span>黄体期</span>
+      </div>
+      <div class="hormone-warning" id="hormone-warning" style="display:none">
+        <p id="hormone-warning-text"></p>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h3>✅ 冷却期間中にすべきこと</h3>
+      <ul class="advice-list" id="advice-list"></ul>
+    </div>
+
+    <div class="result-card">
+      <h3>🚀 今すぐできること3つ</h3>
+      <ul class="advice-list" id="now-list"></ul>
+    </div>
+
+    <div class="result-card">
+      <h3>📚 復縁を確実にするために読んでほしい4冊</h3>
+      <p style="font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.7">冷却期間中に<strong>正しい知識</strong>を身につけることで、連絡再開後の成功率が大きく変わります。</p>
+      <div class="note-grid">
+        <a class="note-card highlight" href="https://note.com/otoko_renai/n/nf9b26a1ca8e8?sub_rt=share_b" target="_blank" rel="noopener">
+          <div class="note-badge">⭐ まず読んで</div>
+          <div class="note-title">男性心理と行動ログ</div>
+          <div class="note-desc">「なぜ彼はそう行動したのか？」男性の本音と行動パターンを深く理解することで、次のアクションが変わる。</div>
+          <div class="note-arrow">読む →</div>
+        </a>
+        <a class="note-card" href="https://note.com/otoko_renai/n/n16ba71aa4167" target="_blank" rel="noopener">
+          <div class="note-badge">📩 連絡再開に</div>
+          <div class="note-title">復縁の初手</div>
+          <div class="note-desc">冷却期間が終わったあと、最初の一手をどう打つかがすべてを決める。失敗しないファーストメッセージの法則。</div>
+          <div class="note-arrow">読む →</div>
+        </a>
+        <a class="note-card" href="https://note.com/otoko_renai/n/n74be040a03a0?sub_rt=share_b" target="_blank" rel="noopener">
+          <div class="note-badge new">📅 タイミング術</div>
+          <div class="note-title">イベント記念日NOTE</div>
+          <div class="note-desc">誕生日・記念日・季節イベント……連絡するベストタイミングを徹底解説。自然に復縁に近づくカレンダー戦略。</div>
+          <div class="note-arrow">読む →</div>
+        </a>
+        <a class="note-card" href="https://note.com/otoko_renai/n/n980b3dd91669?sub_rt=share_b" target="_blank" rel="noopener">
+          <div class="note-badge new">💪 仕上げに</div>
+          <div class="note-title">復縁の押しの一手</div>
+          <div class="note-desc">関係が温まってきたときの「最後の一押し」。どこで、どう伝えるか。復縁を現実にするクロージング術。</div>
+          <div class="note-arrow">読む →</div>
+        </a>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="resetQuiz()">🔄 もう一度診断する</button>
+    <div class="footer-note">※この診断はあくまで目安です。<br>個人の状況や相手の気持ちによって異なります。</div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 28;
+  let step = 0;
+  let scores = new Array(TOTAL).fill(null);
+  let cycleIdx = 4;
+  let breakupType = 0;
+  let birthdaySoon = false;
+  let hasProspect = false;
+  let wantRelation = 'recouple';
+
+  function startQuiz() {
+    document.getElementById('screen-intro').classList.remove('active');
+    document.getElementById('progressWrap').style.display = 'block';
+    buildDots();
+    showScreen(0);
+  }
+
+  function buildDots() {
+    const wrap = document.getElementById('stepDots');
+    wrap.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.id = 'dot-' + i;
+      wrap.appendChild(d);
+    }
+  }
+
+  function updateProgress() {
+    const pct = Math.round(((step + 1) / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('stepLabel').textContent = '質問 ' + (step + 1) + ' / ' + TOTAL;
+    document.getElementById('pctLabel').textContent = pct + '%';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.getElementById('dot-' + i);
+      if (!d) continue;
+      d.className = 'dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    }
+  }
+
+  function showScreen(s) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById('screen-' + s).classList.add('active');
+    step = s;
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+
+  function sel(qIdx, optIdx, score, tag) {
+    scores[qIdx] = score;
+    if (tag) {
+      if (tag.startsWith('b')) breakupType = parseInt(tag.replace('b',''));
+      if (tag.startsWith('bd')) birthdaySoon = (tag === 'bd0');
+      if (tag.startsWith('p')) hasProspect = (tag === 'p0');
+      if (tag.startsWith('r')) wantRelation = tag;
+    }
+    document.querySelectorAll('#options-' + qIdx + ' .option').forEach((o, i) => {
+      o.classList.toggle('selected', i === optIdx);
+    });
+    document.getElementById('next-' + qIdx).disabled = false;
+  }
+
+  function selCycle(qIdx, optIdx, score, cIdx) {
+    scores[qIdx] = score;
+    cycleIdx = cIdx;
+    document.querySelectorAll('#options-' + qIdx + ' .cycle-option').forEach((o, i) => {
+      o.classList.toggle('selected', i === optIdx);
+    });
+    document.getElementById('next-' + qIdx).disabled = false;
+  }
+
+  function nextStep() { if (step < TOTAL - 1) showScreen(step + 1); }
+  function prevStep() { if (step > 0) showScreen(step - 1); }
+
+  function calcWeeks() {
+    const total = scores.reduce((a, b) => a + (b || 0), 0);
+    if (total <= 10) return 2;
+    if (total <= 20) return 4;
+    if (total <= 30) return 5;
+    return 6;
+  }
+
+  function weeksToPeriod(w) {
+    if (w <= 2) return { main: '2〜3週間', note: 'まずこの期間、完全にノーコンタクトを守って。短くても正しく動けば十分です。' };
+    if (w <= 4) return { main: '約1ヶ月', note: '1ヶ月間、連絡を断って自分を整えて。この期間が復縁の土台になります。' };
+    if (w <= 6) return { main: '1ヶ月〜1ヶ月半', note: '焦らず、でも長すぎず。この期間に自分と向き合い、自分軸を取り戻して。' };
+    return { main: '約2ヶ月', note: '2ヶ月を目安に、焦らず自分と向き合って。復縁は速さより、どう変わったかが問われます。' };
+  }
+
+  const cycleData = [
+    { phase:'🌑 月経期（1〜5日目）— 回復の時間', msg:'今は体も心も回復モードです。子宮が新しくなるように、あなたの心も少しずつリセットされています。この時期は判断力が落ちやすく「会いたい」「連絡したい」という衝動が強く出やすいですが、それはホルモンの影響が大きいです。今は連絡を控え、自分を癒やすことだけ考えてください。', warn:'⚠️ 生理中は感情が揺れやすい時期です。今の「連絡したい」という気持ちは、ホルモンによるものかもしれません。体が回復してから判断しましょう。', seg:'m', extra:1 },
+    { phase:'🌒 卵胞期（6〜13日目）— 前向きなエネルギーの時期', msg:'エストロゲンが増え、気持ちが比較的安定して前向きになれる時期です。この診断を受けているあなたは、とても良いタイミングにいます。この安定したエネルギーを「自分と向き合う時間」や「冷却期間中の計画立て」に使いましょう。最も冷静に状況を判断できる時期です。', warn:null, seg:'f', extra:0 },
+    { phase:'🌕 排卵期（14日目前後）— 感情が高まる時期', msg:'排卵期はホルモンがピークを迎え、感情が豊かになり「誰かに会いたい」「愛されたい」という気持ちが強くなる時期です。今の「彼に連絡したい」という衝動は、恋愛感情だけでなくホルモンも影響しています。この高まりを「自分と向き合うエネルギー」に変えて。感情が動いているぶん、自分の本音が見えやすい時期でもあります。', warn:'⚠️ 排卵期は衝動的な行動をしやすい時期です。「今すぐ連絡したい！」という気持ちが出てきたら、一晩置いて考えてみて。', seg:'o', extra:1 },
+    { phase:'🌘 黄体期・PMS期（15〜28日目）— 感情が不安定になりやすい時期', msg:'プロゲステロンが増加するこの時期は、不安感やイライラ、ネガティブ思考が強くなりやすいです。「もう復縁できないかも」という気持ちは、ホルモンに増幅されている可能性が高い。今の感情をそのまま彼への行動に変えるのは危険です。生理が来るまで、大きな行動は待ちましょう。', warn:'⚠️ 黄体期・PMS期は感情が乱れやすく、後悔するような行動をしてしまいがちです。衝動的な連絡は特に要注意。月経後の安定した状態で判断してください。', seg:'l', extra:2 },
+    { phase:'🌙 月のリズム — ホルモンと感情のつながり', msg:'月経周期が不規則だったり、今がどの時期かわからなくても大丈夫です。大切なのは「今の感情が100%自分の意思なのか、ホルモンの影響を受けているのか」を意識すること。特に感情が不安定なとき、衝動的に連絡したくなるときは、一晩置いて考えてみてください。', warn:null, seg:null, extra:0 }
+  ];
+
+  const adviceMap = [
+    [ // 振られた
+      { num:'1', text:'SNSのプロフィールを少し更新し、生き生きとした姿を間接的に見せる（直接アピールは逆効果）' },
+      { num:'2', text:'彼と共通の趣味や場所に少しずつ「自然に」関わり始める' },
+      { num:'3', text:'新しいスキル・見た目の変化など、自分が変わったと感じられる行動を積み重ねる' },
+      { num:'4', text:'共通の友人を通じた間接的な情報収集を始める' },
+    ],
+    [ // 自然消滅
+      { num:'1', text:'「また会いたい」と思ってもらえる自分になることだけを考える' },
+      { num:'2', text:'思い出になりそうな写真をSNSに投稿し、自分の印象が薄れないようにする' },
+      { num:'3', text:'共通のことで自然に連絡できるきっかけを準備しておく' },
+      { num:'4', text:'自分が楽しんでいる様子を発信し、「後悔させる」状況を作る' },
+    ],
+    [ // 喧嘩
+      { num:'1', text:'喧嘩の原因を冷静に振り返り、自分の言動で改善できるものを書き出す' },
+      { num:'2', text:'感情的な状態での連絡は絶対にしない。気持ちが落ち着くまで待つ' },
+      { num:'3', text:'相手の立場に立って、なぜそう感じたかを理解しようとする練習をする' },
+      { num:'4', text:'「変わった自分」を行動で示せるよう、具体的な変化を積み重ねる' },
+    ],
+    [ // 自分から
+      { num:'1', text:'「なぜ別れを選んだか」と「なぜ今後悔しているか」を整理する' },
+      { num:'2', text:'相手が「また付き合いたい」と思えるような変化を自分に起こす' },
+      { num:'3', text:'共通の友人からさりげなく近況を聞くなど、間接的にアプローチする' },
+      { num:'4', text:'再度別れが起きないよう、以前の関係の問題点と向き合う' },
+    ],
+  ];
+
+  function buildNowActions() {
+    const actions = [
+      { num:'1', text:'📵 彼のSNSを見るのをやめる（インサイトを気にするほど執着が深まる）' },
+      { num:'2', text:'📓 今の気持ちをノートに書き出す（感情を外に出すだけで楽になれる）' },
+      { num:'3', text: birthdaySoon ? '🎂 彼の誕生日が近いなら「イベント記念日NOTE」を読んで、最高の一手を準備して' : '🌟 「冷却期間中にやること」リストを作り、今日1つだけ始める' },
+    ];
+    return actions;
+  }
+
+  function showResult() {
+    const cycle = cycleData[cycleIdx];
+    const baseWeeks = calcWeeks();
+    const adjusted = Math.min(baseWeeks + (cycle.extra || 0), 8);
+    const { main, note } = weeksToPeriod(adjusted);
+
+    document.getElementById('result-period').textContent = main;
+    document.getElementById('result-period-note').textContent = note;
+    document.getElementById('hormone-phase-title').textContent = cycle.phase;
+    document.getElementById('hormone-phase-msg').textContent = cycle.msg;
+
+    ['m','f','o','l'].forEach(s => document.getElementById('seg-' + s).classList.remove('active'));
+    if (cycle.seg) document.getElementById('seg-' + cycle.seg).classList.add('active');
+
+    const warnEl = document.getElementById('hormone-warning');
+    if (cycle.warn) {
+      document.getElementById('hormone-warning-text').textContent = cycle.warn;
+      warnEl.style.display = 'block';
+    } else {
+      warnEl.style.display = 'none';
+    }
+
+    const advices = adviceMap[breakupType] || adviceMap[0];
+    const al = document.getElementById('advice-list');
+    al.innerHTML = '';
+    advices.forEach(a => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="num">' + a.num + '</span><span>' + a.text + '</span>';
+      al.appendChild(li);
+    });
+
+    const nowActions = buildNowActions();
+    const nl = document.getElementById('now-list');
+    nl.innerHTML = '';
+    nowActions.forEach(a => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="num">' + a.num + '</span><span>' + a.text + '</span>';
+      nl.appendChild(li);
+    });
+
+    document.getElementById('progressWrap').style.display = 'none';
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-result').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function resetQuiz() {
+    scores = new Array(TOTAL).fill(null);
+    cycleIdx = 4; breakupType = 0; birthdaySoon = false; hasProspect = false; wantRelation = 'recouple';
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('.cycle-option').forEach(o => o.classList.remove('selected'));
+    for (let i = 0; i < TOTAL; i++) {
+      const btn = document.getElementById('next-' + i);
+      if (btn) btn.disabled = true;
+    }
+    document.getElementById('progressWrap').style.display = 'block';
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-0').classList.add('active');
+    step = 0;
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
